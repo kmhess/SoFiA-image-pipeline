@@ -838,6 +838,7 @@ def make_color_im(source, src_basename, cube_params, patch, color_im, opt_head, 
     elif (survey == 'decals') or (survey == 'dr9') or (survey == 'dr10'): survey = 'DECaLS'
     elif survey == 'decaps': survey = 'DECaPS'
     elif survey == 'sdss': survey = 'SDSS'
+    elif survey == 'hsc': survey = 'HSC'
 
     if os.path.isfile(outfile) and overwrite == True:
         logger.warning('\tRemoving existing file: {}'.format(outfile))
