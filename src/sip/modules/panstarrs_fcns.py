@@ -8,6 +8,8 @@ from PIL import Image
 from io import BytesIO
 
 
+# NOW DEFUNCT! Retrieving PanSTARRS images from Legacy Survey
+
 def getimages(ra, dec, size=240, filters="grizy"):
     """Query ps1filenames.py service to get a list of images
 

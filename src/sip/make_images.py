@@ -835,7 +835,7 @@ def make_color_im(source, src_basename, cube_params, patch, color_im, opt_head, 
     outfile = src_basename.replace('cubelets', 'figures') + '_mom0_{}.{}'.format(survey, suffix)
 
     if survey == 'panstarrs': survey = 'PanSTARRS'
-    elif (survey == 'decals') or (survey == 'dr9'): survey = 'DECaLS'
+    elif (survey == 'decals') or (survey == 'dr9') or (survey == 'dr10'): survey = 'DECaLS'
     elif survey == 'decaps': survey = 'DECaPS'
     elif survey == 'sdss': survey = 'SDSS'
 
@@ -1346,22 +1346,22 @@ def main(source, src_basename, original, opt_view=6*u.arcmin, suffix='png', beam
         patch_width = (cube_params['bmin'] / opt_view).decompose()[0]
         patch = {'width': patch_width, 'height': patch_height}
 
-    # Create a false color optical panstarrs overlay, if requested:
-    if ('panstarrs' in surveys) and (hi_pos_common.frame.name != 'galactic'):
-        pstar_im, pstar_head = get_panstarrs(hi_pos_common, opt_view=opt_view)
-        if pstar_im:
-            make_color_im(source, src_basename, cube_params, patch, pstar_im, pstar_head, HIlowest, suffix=suffix,
-                          survey='panstarrs', spec_line=spec_line, id_label=id_label, Jykms=Jykms, overwrite=overwrite)
-            if surveys[0] == 'panstarrs':
-                opt_head = pstar_head
-        elif surveys[0] == 'panstarrs':
-            opt_head = make_header(source, opt_view=opt_view)
-        surveys.remove('panstarrs')
-    elif ('panstarrs' in surveys) and (hi_pos_common.frame.name == 'galactic'):
-        logger.info("\t'panstarrs' image retrieval not supported for catalog in Galactic coordinates.")
-        surveys.remove('panstarrs')
+    # # Create a false color optical panstarrs overlay, if requested:
+    # if ('panstarrs' in surveys) and (hi_pos_common.frame.name != 'galactic'):
+    #     pstar_im, pstar_head = get_panstarrs(hi_pos_common, opt_view=opt_view)
+    #     if pstar_im:
+    #         make_color_im(source, src_basename, cube_params, patch, pstar_im, pstar_head, HIlowest, suffix=suffix,
+    #                       survey='panstarrs', spec_line=spec_line, id_label=id_label, Jykms=Jykms, overwrite=overwrite)
+    #         if surveys[0] == 'panstarrs':
+    #             opt_head = pstar_head
+    #     elif surveys[0] == 'panstarrs':
+    #         opt_head = make_header(source, opt_view=opt_view)
+    #     surveys.remove('panstarrs')
+    # elif ('panstarrs' in surveys) and (hi_pos_common.frame.name == 'galactic'):
+    #     logger.info("\t'panstarrs' image retrieval not supported for catalog in Galactic coordinates.")
+    #     surveys.remove('panstarrs')
 
-    # If requested plot radio spectral line contours on DECaLS, DECaPS, or SDSS false color imaging
+    # If requested plot radio spectral line contours on DECaLS, DECaPS, SDSS, HSC, or PanSTARRS false color imaging
     decals_url = 'decals'
     if 'decals' in surveys and 'decals-dr9' in surveys:
         # Only decals and decals-dr9 have common overlap; decaps shouldn't be called at the same time.
@@ -1378,9 +1378,12 @@ def main(source, src_basename, original, opt_view=6*u.arcmin, suffix='png', beam
         decals_url = 'decaps'
     elif 'sdss' in surveys:
         decals_url = 'sdss'
+    elif 'panstarrs' in surveys:
+        decals_url = 'panstarrs'
     elif 'hsc' in surveys:
         decals_url = 'hsc-dr3'
-    if (('decals' in surveys) or ('decaps' in surveys) or ('sdss' in surveys) or ('hsc' in surveys)) and (hi_pos_common.frame.name != 'galactic'):
+    if (('decals' in surveys) or ('decaps' in surveys) or ('sdss' in surveys) or ('hsc' in surveys) or ('panstarrs' in surveys)) and \
+        (hi_pos_common.frame.name != 'galactic'):
         decals_im, decals_head = get_decals(hi_pos_common, opt_view=opt_view, decals=decals_url)
         if decals_url == 'dr9' : decals_url = 'decals'
         if decals_url == 'dr10' : decals_url = 'decals'
@@ -1389,9 +1392,11 @@ def main(source, src_basename, original, opt_view=6*u.arcmin, suffix='png', beam
         if decals_im:
             make_color_im(source, src_basename, cube_params, patch, decals_im, decals_head, HIlowest, suffix=suffix,
                         survey=decals_url, spec_line=spec_line, id_label=id_label, Jykms=Jykms, overwrite=overwrite)
-            if (surveys[0] == 'decals') or (surveys[0] == 'dr9') or (surveys[0] == 'dr10') or (surveys[0] == 'decaps') or (surveys[0] == 'sdss') or (surveys[0] == 'hsc'):
+            if (surveys[0] == 'decals') or (surveys[0] == 'dr9') or (surveys[0] == 'dr10') or (surveys[0] == 'decaps') or (surveys[0] == 'sdss') or \
+                (surveys[0] == 'hsc') or (surveys[0] == 'panstarrs'):
                 opt_head = decals_head
-        elif (surveys[0] == 'decals') or (surveys[0] == 'dr9') or (surveys[0] == 'dr10') or (surveys[0] == 'decaps') or (surveys[0] == 'sdss') or (surveys[0] == 'hsc'):
+        elif (surveys[0] == 'decals') or (surveys[0] == 'dr9') or (surveys[0] == 'dr10') or (surveys[0] == 'decaps') or (surveys[0] == 'sdss') or \
+              (surveys[0] == 'hsc') or (surveys[0] == 'panstarrs'):
             opt_head = make_header(source, opt_view=opt_view)
         try: 
             surveys.remove('decals')
@@ -1399,16 +1404,23 @@ def main(source, src_basename, original, opt_view=6*u.arcmin, suffix='png', beam
             try:
                 surveys.remove('sdss')
             except:
-                surveys.remove('hsc')
-    elif (('decals' in surveys) or ('decaps' in surveys) or ('sdss' in surveys) or ('hsc' in surveys)) and (hi_pos_common.frame.name == 'galactic'):
-        logger.info("\t'decals', 'decaps', 'hsc' image retrieval not supported for catalog in Galactic coordinates.")
+                try:
+                    surveys.remove('hsc')
+                except:
+                    surveys.remove('panstarrs')
+    elif (('decals' in surveys) or ('decaps' in surveys) or ('sdss' in surveys) or ('hsc' in surveys) or ('panstarrs' in surveys)) and \
+          (hi_pos_common.frame.name == 'galactic'):
+        logger.info("\t'decals', 'decaps', 'sdss', 'hsc', 'panstarrs' image retrieval not supported for catalog in Galactic coordinates.")
         try:
             surveys.remove('decals')
         except:
             try:
                 surveys.remove('sdss')
             except:
-                surveys.remove('hsc')
+                try:
+                    surveys.remove('hsc')
+                except:
+                    surveys.remove('panstarrs')
 
     # If requested, plot the radio spectral line contours on any number of survey images available through SkyView.
     if len(surveys) > 0:

@@ -9,7 +9,8 @@ from astropy.wcs import WCS
 from astroquery.skyview import SkyView
 import numpy as np
 
-from sip.modules.panstarrs_fcns import getcolorim, geturl
+# PANSTARRS FUNCTIONS NOW DEFUNCT; retrieving panstarrs from Legacy Survey.
+# from sip.modules.panstarrs_fcns import getcolorim, geturl
 from sip.modules.logger import Logger
 
 logger = Logger.get_logger()
@@ -58,6 +59,7 @@ def get_skyview(hi_pos, opt_view=6*u.arcmin, survey='DSS2 Blue', cache=True):
     return result
 
 
+# NOW DEFUNCT FUNCTION; using Legacy Survey to retrieve PanSTARRS images.
 def get_panstarrs(hi_pos, opt_view=6*u.arcmin):
     """Get PanSTARRS false color image and r-band fits (for the WCS).
 
@@ -125,6 +127,10 @@ def get_decals(hi_pos, opt_view=6*u.arcmin, decals='decals'):
     elif decals == 'hsc':
         url = 'https://www.legacysurvey.org/viewer/cutout.fits?ra={}&dec={}&layer=hsc-dr3&' \
               'pixscale={}&width={}&height={}&bands=g'.format(hi_pos.ra.deg, hi_pos.dec.deg, pixscale, dimen[0], dimen[-1])
+    elif decals == 'panstarrs':
+        # pixelscale = 0.25
+        url = 'https://www.legacysurvey.org/viewer/cutout.fits?ra={}&dec={}&layer=ps1&' \
+              'pixscale={}&width={}&height={}&bands=g'.format(hi_pos.ra.deg, hi_pos.dec.deg, pixscale, dimen[0], dimen[-1])    
     else:
         url = 'https://www.legacysurvey.org/viewer/cutout.fits?ra={}&dec={}&layer=ls-dr11&' \
               'pixscale={}&width={}&height={}&bands=g'.format(hi_pos.ra.deg, hi_pos.dec.deg, pixscale, dimen[0], dimen[-1])
