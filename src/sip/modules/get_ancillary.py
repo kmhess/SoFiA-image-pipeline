@@ -137,7 +137,7 @@ def get_decals(hi_pos, opt_view=6*u.arcmin, decals='decals'):
 
     try:
         fits_head = fits.getheader(url)
-        r = requests.get(url.replace("fits", "jpg").split('bands')[0])
+        r = requests.get(url.replace("fits", "jpg").split('bands')[0], timeout=18)
         color_im = Image.open(BytesIO(r.content))
     except HTTPError:
         if decals == 'decaps':
